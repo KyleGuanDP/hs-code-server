@@ -1,0 +1,41 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+}
+
+// 海关商品税则表
+model HsGoods {
+  hsCode              String   @id @db.Char(10)
+  goodsName           String   @db.VarChar(255)
+  declareElements     String?  @db.Text
+
+  unitLegal1          String?  @db.VarChar(20)
+  unitLegal2          String?  @db.VarChar(20)
+
+  rateMfnImport       Decimal? @db.Decimal(6, 3)
+  rateGeneralImport   Decimal? @db.Decimal(6, 3)
+  rateProvisional     Decimal? @db.Decimal(6, 3)
+  rateExcise          Decimal? @db.Decimal(6, 3)
+  rateExportDuty      Decimal? @db.Decimal(6, 3)
+  rateExportRebate    Decimal? @db.Decimal(6, 3)
+  rateVat             Decimal? @db.Decimal(6, 3)
+
+  customsSupervision  String?  @db.VarChar(20)
+  ciqCategory         String?  @db.VarChar(20)
+
+  @@index([goodsName])
+  @@index([customsSupervision])
+  @@index([ciqCategory])
+
+  @@map("hs_goods")
+}
