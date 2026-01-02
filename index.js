@@ -29,13 +29,35 @@ app.get("/api/search", async (req, res) => {
             goodsName: {
               contains: keyWord,
             },
-          }
+          },
         ],
       },
       take: 500,
     });
 
     return res.json({ goodsList });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "server-error" });
+  }
+});
+
+app.get("/api/details", async (req, res) => {
+  try {
+    const keyWord = String(req.query.hsCode || "").trim();
+    console.log("this is received detail keyword", keyWord);
+
+    if (!keyWord) {
+      return res.status(400).json({ error: "missing-hsCode" });
+    }
+
+    const goods = await prisma.hsGoods.findUnique({
+      where: {
+        hsCode: keyWord,
+      },
+    });
+    console.log("this is detail", goods);
+    return res.json({ goods });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "server-error" });
